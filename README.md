@@ -32,15 +32,16 @@ Searched for any file that had the string "tor" in it and discovered what looks 
 **Query used to locate events:**
 
 ```kql
-DeviceFileEvents  
-| where DeviceName == "threat-hunt-lab"  
-| where InitiatingProcessAccountName == "employee"  
-| where FileName contains "tor"  
-| where Timestamp >= datetime(2024-11-08T22:14:48.6065231Z)  
-| order by Timestamp desc  
+DeviceFileEvents
+| where FileName contains "tor"
+| where DeviceName == "sa-mde-vm"
+| where InitiatingProcessAccountName == "sa"
+| where Timestamp >= datetime(2026-02-11T17:32:02.1151284Z)
+| order by Timestamp desc
 | project Timestamp, DeviceName, ActionType, FileName, FolderPath, SHA256, Account = InitiatingProcessAccountName
 ```
-<img width="1212" alt="image" src="https://github.com/user-attachments/assets/71402e84-8767-44f8-908c-1805be31122d">
+<img width="1050" height="339" alt="Screenshot 2026-02-11 at 1 04 40 PM" src="https://github.com/user-attachments/assets/d84d1ad3-568f-4c57-8f0c-e55330523c10" />
+
 
 ---
 
@@ -52,12 +53,14 @@ Searched for any `ProcessCommandLine` that contained the string "tor-browser-win
 
 ```kql
 
-DeviceProcessEvents  
-| where DeviceName == "threat-hunt-lab"  
-| where ProcessCommandLine contains "tor-browser-windows-x86_64-portable-14.0.1.exe"  
-| project Timestamp, DeviceName, AccountName, ActionType, FileName, FolderPath, SHA256, ProcessCommandLine
+DeviceProcessEvents
+| where DeviceName == "sa-mde-vm"
+| where ProcessCommandLine contains "tor-browser-windows-x86_64-portable-15.0.5.exe"
+| project Timestamp, DeviceName, ActionType, FileName, FolderPath, SHA256, ProcessCommandLine
+
 ```
-<img width="1212" alt="image" src="https://github.com/user-attachments/assets/b07ac4b4-9cb3-4834-8fac-9f5f29709d78">
+<img width="1219" height="204" alt="Screenshot 2026-02-11 at 1 07 02 PM" src="https://github.com/user-attachments/assets/a3c16379-3a67-4525-8bc1-83481916f5f4" />
+
 
 ---
 
@@ -68,13 +71,13 @@ Searched for any indication that user "employee" actually opened the TOR browser
 **Query used to locate events:**
 
 ```kql
-DeviceProcessEvents  
-| where DeviceName == "threat-hunt-lab"  
-| where FileName has_any ("tor.exe", "firefox.exe", "tor-browser.exe")  
-| project Timestamp, DeviceName, AccountName, ActionType, FileName, FolderPath, SHA256, ProcessCommandLine  
+DeviceProcessEvents
+| where DeviceName == "sa-mde-vm"
+| where FileName has_any ("tor.exe","firefox.exe","tor-browser.exe")
+| project Timestamp, DeviceName, ActionType, FileName, FolderPath, SHA256, ProcessCommandLine
 | order by Timestamp desc
 ```
-<img width="1212" alt="image" src="https://github.com/user-attachments/assets/b13707ae-8c2d-4081-a381-2b521d3a0d8f">
+<img width="1000" height="700" alt="Screenshot 2026-02-11 at 1 08 38 PM" src="https://github.com/user-attachments/assets/58f0b4df-a1f6-44e0-8b7b-637fea76604b" />
 
 ---
 
@@ -85,15 +88,16 @@ Searched for any indication the TOR browser was used to establish a connection u
 **Query used to locate events:**
 
 ```kql
-DeviceNetworkEvents  
-| where DeviceName == "threat-hunt-lab"  
-| where InitiatingProcessAccountName != "system"  
-| where InitiatingProcessFileName in ("tor.exe", "firefox.exe")  
-| where RemotePort in ("9001", "9030", "9040", "9050", "9051", "9150", "80", "443")  
-| project Timestamp, DeviceName, InitiatingProcessAccountName, ActionType, RemoteIP, RemotePort, RemoteUrl, InitiatingProcessFileName, InitiatingProcessFolderPath  
+DeviceNetworkEvents
+| where DeviceName == "sa-mde-vm"
+| where InitiatingProcessAccountName != "system"
+| where InitiatingProcessFileName in ("tor.exe", "firefox.exe")
+| where RemotePort in ("9001", "9030", "9040", "9050", "9051", "9150", "443", "80")
+| project Timestamp, DeviceName, InitiatingProcessAccountName, ActionType, RemoteIP, RemotePort, RemoteUrl, InitiatingProcessFileName, InitiatingProcessFolderPath
 | order by Timestamp desc
 ```
-<img width="1212" alt="image" src="https://github.com/user-attachments/assets/87a02b5b-7d12-4f53-9255-f5e750d0e3cb">
+<img width="1126" height="279" alt="Screenshot 2026-02-11 at 1 12 28 PM" src="https://github.com/user-attachments/assets/c46ebcc8-fa8c-45c7-95b3-d36f38a44867" />
+
 
 ---
 
@@ -101,59 +105,58 @@ DeviceNetworkEvents
 
 ### 1. File Download - TOR Installer
 
-- **Timestamp:** `2024-11-08T22:14:48.6065231Z`
-- **Event:** The user "employee" downloaded a file named `tor-browser-windows-x86_64-portable-14.0.1.exe` to the Downloads folder.
-- **Action:** File download detected.
-- **File Path:** `C:\Users\employee\Downloads\tor-browser-windows-x86_64-portable-14.0.1.exe`
+- **Timestamp:** `2026-02-11T11:32:02Z`
+- **Event:** The user "sa" renamed a file named `tor-browser-windows-x86_64-portable-15.0.5.exe` in the Downloads folder, indicating the TOR installer had been downloaded and staged for execution.
+- **Action:** File rename detected.
+- **File Path:** `C:\Users\sa\Downloads\tor-browser-windows-x86_64-portable-15.0.5.exe`
 
 ### 2. Process Execution - TOR Browser Installation
 
-- **Timestamp:** `2024-11-08T22:16:47.4484567Z`
-- **Event:** The user "employee" executed the file `tor-browser-windows-x86_64-portable-14.0.1.exe` in silent mode, initiating a background installation of the TOR Browser.
+- **Timestamp:** `2026-02-11T11:35:05Z`
+- **Event:** The user "sa" executed the file `tor-browser-windows-x86_64-portable-15.0.5.exe`, initiating extraction and installation of the TOR Browser.
 - **Action:** Process creation detected.
-- **Command:** `tor-browser-windows-x86_64-portable-14.0.1.exe /S`
-- **File Path:** `C:\Users\employee\Downloads\tor-browser-windows-x86_64-portable-14.0.1.exe`
+- **Command:** `tor-browser-windows-x86_64-portable-15.0.5.exe`
+- **File Path:** `C:\Users\sa\Downloads\tor-browser-windows-x86_64-portable-15.0.5.exe`
 
 ### 3. Process Execution - TOR Browser Launch
 
-- **Timestamp:** `2024-11-08T22:17:21.6357935Z`
-- **Event:** User "employee" opened the TOR browser. Subsequent processes associated with TOR browser, such as `firefox.exe` and `tor.exe`, were also created, indicating that the browser launched successfully.
+- **Timestamp:** `2026-02-11T11:42:38Z`
+- **Event:** User "sa" opened the TOR browser. Subsequent processes associated with TOR browser, such as `firefox.exe`, `tor.exe`, and `tor-browser.exe`, were created, indicating that the browser launched successfully.
 - **Action:** Process creation of TOR browser-related executables detected.
-- **File Path:** `C:\Users\employee\Desktop\Tor Browser\Browser\TorBrowser\Tor\tor.exe`
+- **File Path:** `C:\Users\sa\Desktop\Tor Browser\Browser\TorBrowser\Tor\tor.exe`
 
 ### 4. Network Connection - TOR Network
 
-- **Timestamp:** `2024-11-08T22:18:01.1246358Z`
-- **Event:** A network connection to IP `176.198.159.33` on port `9001` by user "employee" was established using `tor.exe`, confirming TOR browser network activity.
+- **Timestamp:** `2026-02-11T11:42:43Z`
+- **Event:** A network connection to IP `78.138.98.42` on port `9001` by user "sa" was established using `tor.exe`, confirming TOR browser network activity.
 - **Action:** Connection success.
 - **Process:** `tor.exe`
-- **File Path:** `c:\users\employee\desktop\tor browser\browser\torbrowser\tor\tor.exe`
+- **File Path:** `c:\users\sa\desktop\tor browser\browser\torbrowser\tor\tor.exe`
 
 ### 5. Additional Network Connections - TOR Browser Activity
 
 - **Timestamps:**
-  - `2024-11-08T22:18:08Z` - Connected to `194.164.169.85` on port `443`.
-  - `2024-11-08T22:18:16Z` - Local connection to `127.0.0.1` on port `9150`.
-- **Event:** Additional TOR network connections were established, indicating ongoing activity by user "employee" through the TOR browser.
-- **Action:** Multiple successful connections detected.
+  - `2026-02-11T11:42:44Z` - Connected to `93.99.105.20` on port `9001`.
+- **Event:** Additional TOR relay connections were established, indicating ongoing activity by user "sa" through the TOR browser.
+- **Action:** Successful outbound relay connection detected.
 
 ### 6. File Creation - TOR Shopping List
 
-- **Timestamp:** `2024-11-08T22:27:19.7259964Z`
-- **Event:** The user "employee" created a file named `tor-shopping-list.txt` on the desktop, potentially indicating a list or notes related to their TOR browser activities.
+- **Timestamp:** `2026-02-11T11:48:14Z`
+- **Event:** The user "sa" created a file named `tor-shopping-list.txt` on the desktop, and a corresponding `.lnk` file appeared in the Recent items directory, indicating the file was accessed.
 - **Action:** File creation detected.
-- **File Path:** `C:\Users\employee\Desktop\tor-shopping-list.txt`
+- **File Path:** `C:\Users\sa\Desktop\tor-shopping-list.txt`
 
 ---
 
 ## Summary
 
-The user "employee" on the "threat-hunt-lab" device initiated and completed the installation of the TOR browser. They proceeded to launch the browser, establish connections within the TOR network, and created various files related to TOR on their desktop, including a file named `tor-shopping-list.txt`. This sequence of activities indicates that the user actively installed, configured, and used the TOR browser, likely for anonymous browsing purposes, with possible documentation in the form of the "shopping list" file.
+On February 11, 2026, user “sa” intentionally downloaded, executed, and used the TOR Browser on device sa-mde-vm. The activity began with the staging of the TOR installer in the Downloads folder, followed by execution of the portable installer. The TOR Browser was successfully extracted to the desktop and launched, spawning associated processes including tor.exe and firefox.exe. Shortly after initialization, the device established successful outbound connections to known TOR relay nodes over port 9001, confirming active participation in the TOR network. During or shortly after the TOR session, the user created and accessed a file named tor-shopping-list.txt on the desktop. The sequence of events clearly demonstrates deliberate installation and operational use of the TOR Browser on the system.
 
 ---
 
 ## Response Taken
 
-TOR usage was confirmed on the endpoint `threat-hunt-lab` by the user `employee`. The device was isolated, and the user's direct manager was notified.
+TOR usage was confirmed on the endpoint `sa-mde-vm` by the user `sa`. The device was isolated, and the user's direct manager was notified.
 
 ---
