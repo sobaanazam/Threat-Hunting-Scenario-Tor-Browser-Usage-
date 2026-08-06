@@ -159,4 +159,12 @@ On February 11, 2026, user “sa” intentionally downloaded, executed, and used
 
 TOR usage was confirmed on the endpoint `sa-mde-vm` by the user `sa`. The device was isolated, and the user's direct manager was notified.
 
+## Recommendations
+
+- **Block known TOR ports and relay/exit node IPs** (e.g., 9001, 9030, 9040, 9050, 9150) at the network firewall or proxy level to prevent outbound TOR connections.
+- **Alert on TOR-related process and file activity** in the EDR — flag execution of `tor.exe`, `firefox.exe` spawned from non-standard paths, or known TOR installer filenames — to catch future attempts at install time rather than after active use.
+- **Restrict local administrator rights** for standard users to prevent silent installation of unauthorized software.
+- **Implement application allowlisting** to block execution of unapproved browsers or executables from user-writable directories like Downloads or Desktop.
+- **Reinforce acceptable use policy training**, specifically covering anonymization tools and attempts to bypass network security controls.
+
 ---
